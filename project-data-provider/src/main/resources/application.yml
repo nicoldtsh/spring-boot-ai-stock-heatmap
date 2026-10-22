@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: project-data-provider
+
+server:
+  port: 8080
+
+finnhub:
+  base-url: "https://finnhub.io/api/v1"
+  path:
+    quote: "/quote"
+    profile: "/stock/profile2"
+  api-key: ${FINNHUB_API_KEY:}
+  
