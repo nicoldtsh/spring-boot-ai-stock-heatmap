@@ -6,14 +6,14 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import com.project.stock.project_data_provider.dto.QuoteDTO;
 import com.project.stock.project_data_provider.model.dto.QuoteResponse;
-import com.project.stock.project_data_provider.model.mapper.DTOMaper;
+import com.project.stock.project_data_provider.model.mapper.DTOMapper;
 import com.project.stock.project_data_provider.service.QuoteService;
 
 @Service
 public class QuoteServiceImpl implements QuoteService {
 
   private final RestTemplate restTemplate;
-  private final DTOMaper dtoMaper;
+  private final DTOMapper dtoMapper;
 
   @Value(value = "${finnhub.base-url}")
   String baseUrl;
@@ -25,10 +25,10 @@ public class QuoteServiceImpl implements QuoteService {
   String apiKey;
 
   public QuoteServiceImpl(RestTemplate restTemplate,
-      DTOMaper dtoMaper
+      DTOMapper dtoMapper
   ) {
     this.restTemplate = restTemplate;
-    this.dtoMaper = dtoMaper;
+    this.dtoMapper = dtoMapper;
   }
 
   @Override
@@ -46,6 +46,6 @@ public class QuoteServiceImpl implements QuoteService {
       throw new RuntimeException("Failed to fetch quote for symbol: " + symbol);
     }
     
-    return this.dtoMaper.map(response, symbol);
+    return this.dtoMapper.map(response, symbol);
   }
 }
