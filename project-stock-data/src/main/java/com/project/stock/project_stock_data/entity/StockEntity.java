@@ -30,6 +30,11 @@ public class StockEntity {
   @Column(length = 255)
   private String name;
 
+  private String sector;
+
+  @Column (name = "sub_industry")
+  private String subIndustry;
+
   @OneToOne(mappedBy = "stockEntity", cascade = CascadeType.ALL,
       fetch = jakarta.persistence.FetchType.LAZY)
   private StockProfileEntity stockProfileEntity;

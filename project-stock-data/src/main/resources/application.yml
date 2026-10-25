@@ -14,8 +14,15 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      password: "admin1234"
+
 server:
   port: 8081
 
 data-provider:
-  base-url: "http://localhost:8080"
+  base-url: "http://localhost:8080/api/v1"
