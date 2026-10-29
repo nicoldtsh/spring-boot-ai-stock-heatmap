@@ -5,8 +5,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import com.project.stock.project_stock_data.dto.QuoteCacheDTO;
-import com.project.stock.project_stock_data.model.dto.QuoteCacheResponse;
-import com.project.stock.project_stock_data.model.mapper.QuoteCacheMapper;
 import com.project.stock.project_stock_data.service.QuoteCacheService;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.ObjectMapper;
@@ -16,18 +14,15 @@ import tools.jackson.databind.ObjectMapper;
 public class QuoteCacheServiceImpl implements QuoteCacheService {
   private final RestTemplate restTemplate;
   private final StringRedisTemplate redisTemplate;
-  private final QuoteCacheMapper quoteCacheMapper;
   private ObjectMapper objectMapper;
 
   private static final String QUOTE_KEY_PREFIX = "quote:";
 
 
   public QuoteCacheServiceImpl(RestTemplate restTemplate,
-      StringRedisTemplate redisTemplate, QuoteCacheMapper quoteCacheMapper,
-      ObjectMapper objectMapper) {
+      StringRedisTemplate redisTemplate, ObjectMapper objectMapper) {
     this.restTemplate = restTemplate;
     this.redisTemplate = redisTemplate;
-    this.quoteCacheMapper = quoteCacheMapper;
     this.objectMapper = objectMapper;
   }
 
@@ -39,18 +34,18 @@ public class QuoteCacheServiceImpl implements QuoteCacheService {
   public void refreshQuote(String symbol) {
     try {
       String url = dataProviderBaseUrl + "/quote/" + symbol;
-      QuoteCacheResponse response =
-          this.restTemplate.getForObject(url, QuoteCacheResponse.class);
+      QuoteCacheDTO quoteCacheDTO =
+          this.restTemplate.getForObject(url, QuoteCacheDTO.class);
 
-      if (response == null) {
+      if (quoteCacheDTO == null) {
         log.warn("No quote returned for {}", symbol);
         return;
       }
 
-      QuoteCacheDTO cacheDTO = this.quoteCacheMapper.map(response, symbol);
+      quoteCacheDTO.setSymbol(symbol);
 
       String key = QUOTE_KEY_PREFIX + symbol;
-      String json = this.objectMapper.writeValueAsString(cacheDTO);
+      String json = this.objectMapper.writeValueAsString(quoteCacheDTO);
       redisTemplate.opsForValue().set(key, json);
 
       log.debug("Refreshed quote cache for {}", symbol);

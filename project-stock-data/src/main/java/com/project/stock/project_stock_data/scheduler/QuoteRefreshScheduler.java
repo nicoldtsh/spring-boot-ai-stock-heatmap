@@ -25,7 +25,7 @@ public class QuoteRefreshScheduler {
         this.quoteCacheService = quoteCacheService;
     }
 
-    @Scheduled(fixedDelay = 1000)
+    // @Scheduled(fixedDelay = 1000)
     public void refreshNextQuote() {
         if (stocks == null || stocks.isEmpty()) {
             stocks = this.stockRepository.findAll();
