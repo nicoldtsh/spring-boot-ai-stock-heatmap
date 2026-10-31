@@ -10,7 +10,7 @@ import org.springframework.web.client.RestTemplate;
 import com.project.stock.project_stock_data.dto.ProfileCacheDTO;
 import com.project.stock.project_stock_data.entity.StockEntity;
 import com.project.stock.project_stock_data.entity.StockProfileEntity;
-import com.project.stock.project_stock_data.model.mapper.EntityMapper;
+import com.project.stock.project_stock_data.model.mapper.StockProfileEntityMapper;
 import com.project.stock.project_stock_data.repository.StockProfileRepository;
 import com.project.stock.project_stock_data.repository.StockRepository;
 import com.project.stock.project_stock_data.service.ProfileUpdateService;
@@ -24,7 +24,7 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
   private final RestTemplate restTemplate;
   private final StockRepository stockRepository;
   private final StockProfileRepository stockProfileRepository;
-  private final EntityMapper entityMapper;
+  private final StockProfileEntityMapper entityMapper;
   private final StringRedisTemplate redisTemplate;
   private final ObjectMapper objectMapper;
 
@@ -36,7 +36,7 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
 
   public ProfileUpdateServiceImpl(RestTemplate restTemplate,
       StockRepository stockRepository,
-      StockProfileRepository stockProfileRepository, EntityMapper entityMapper,
+      StockProfileRepository stockProfileRepository, StockProfileEntityMapper entityMapper,
       StringRedisTemplate redisTemplate, ObjectMapper objectMapper) {
     this.restTemplate = restTemplate;
     this.stockRepository = stockRepository;
@@ -72,7 +72,7 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
       }
 
       stockProfileRepository.save(profile);
-
+      
       String key = PROFILE_KEY_PREFIX + symbol;
       String json = objectMapper.writeValueAsString(profilecaCheDTO);
       redisTemplate.opsForValue().set(key, json);

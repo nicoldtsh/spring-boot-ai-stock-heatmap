@@ -15,18 +15,26 @@ public class QuoteRefreshScheduler {
 
     private final StockRepository stockRepository;
     private final QuoteCacheService quoteCacheService;
+    private final SchedulerControl schedulerControl;
 
     private final AtomicInteger currentIndex = new AtomicInteger();
     private List<StockEntity> stocks;
 
     public QuoteRefreshScheduler(StockRepository stockRepository,
-            QuoteCacheService quoteCacheService) {
+            QuoteCacheService quoteCacheService,
+            SchedulerControl schedulerControl) {
         this.stockRepository = stockRepository;
         this.quoteCacheService = quoteCacheService;
+        this.schedulerControl = schedulerControl;
     }
 
-    // @Scheduled(fixedDelay = 1000)
+    @Scheduled(fixedDelay = 1000)
     public void refreshNextQuote() {
+        if (schedulerControl.isQuotePaused()) {
+            log.debug("Quote refresh is paused, skip");
+            return;
+        }
+
         if (stocks == null || stocks.isEmpty()) {
             stocks = this.stockRepository.findAll();
 

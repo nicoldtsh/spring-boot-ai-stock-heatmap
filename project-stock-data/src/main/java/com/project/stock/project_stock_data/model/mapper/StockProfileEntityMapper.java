@@ -10,7 +10,7 @@ import com.project.stock.project_stock_data.entity.StockEntity;
 import com.project.stock.project_stock_data.entity.StockProfileEntity;
 
 @Mapper(componentModel = "spring")
-public interface EntityMapper {
+public interface StockProfileEntityMapper {
 
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "stockEntity", source = "stock")

@@ -8,10 +8,10 @@ import org.springframework.stereotype.Repository;
 import com.project.stock.project_stock_data.entity.StockOhlcDataEntity;
 
 @Repository
-public interface StockOhlcData
+public interface StockOhlcDataRepository
     extends JpaRepository<StockOhlcDataEntity, Long> {
-  List<StockOhlcData> findByStock_SymbolOrderByTradeDateDesc(String symbol);
+  List<StockOhlcDataRepository> findByStock_SymbolOrderByTradeDateDesc(String symbol);
 
-  Optional<StockOhlcData> findByStock_IdAndTradeDate(Long stockId,
+  Optional<StockOhlcDataRepository> findByStock_IdAndTradeDate(Long stockId,
       LocalDate tradeDate);
 }
