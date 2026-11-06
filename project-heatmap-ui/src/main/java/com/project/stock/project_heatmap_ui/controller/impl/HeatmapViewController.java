@@ -2,7 +2,7 @@ package com.project.stock.project_heatmap_ui.controller.impl;
 
 import org.springframework.stereotype.Controller;
 import com.project.stock.project_heatmap_ui.controller.HeatmapViewOperation;
-import com.project.stock.project_heatmap_ui.service.impl.HeatmapService;
+import com.project.stock.project_heatmap_ui.service.HeatmapService;
 import org.springframework.ui.Model;
 
 @Controller

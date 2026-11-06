@@ -4,12 +4,22 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import com.project.stock.project_stock_data.dto.HeatmapItemDTO;
 import com.project.stock.project_stock_data.dto.HeatmapResponseDTO;
+import com.project.stock.project_stock_data.dto.OhlcDTO;
 import com.project.stock.project_stock_data.dto.ProfileCacheDTO;
 import com.project.stock.project_stock_data.dto.QuoteCacheDTO;
 import com.project.stock.project_stock_data.entity.StockEntity;
+import com.project.stock.project_stock_data.entity.StockOhlcDataEntity;
 
 @Component
 public class DTOMapper {
+
+  public OhlcDTO map(StockOhlcDataEntity entity) {
+    return OhlcDTO.builder() //
+        .tradeDate(entity.getTradeDate()).open(entity.getOpen())
+        .high(entity.getHigh()).low(entity.getLow()).close(entity.getClose())
+        .volume(entity.getVolume()).build();
+  }
+
 
   public HeatmapResponseDTO map(List<HeatmapItemDTO> dtos) {
     return HeatmapResponseDTO.builder() //

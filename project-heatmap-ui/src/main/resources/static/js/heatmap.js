@@ -1,6 +1,6 @@
 let chart = null;
 let currentData = [];
-let currentZoomNode = null; // remember current zoom target name
+let currentZoomNode = null;
 
 function getColor(changePercent) {
   if (changePercent == null || isNaN(changePercent)) return "#484f58";
@@ -31,9 +31,14 @@ function buildTreeData(items) {
 
   return Object.keys(sectorMap).map((sector) => ({
     name: sector,
+    id: sector,
     children: Object.keys(sectorMap[sector]).map((sub) => ({
       name: sub,
-      children: sectorMap[sector][sub],
+      id: sector + "/" + sub,
+      children: sectorMap[sector][sub].map((stock) => ({
+        ...stock,
+        id: stock.name,
+      })),
     })),
   }));
 }
@@ -156,7 +161,7 @@ function renderHeatmap(items) {
         width: "100%",
         height: "100%",
         roam: false,
-        nodeClick: "zoomToNode",
+        nodeClick: false,
         breadcrumb: {
           show: true,
           height: 28,
@@ -164,9 +169,6 @@ function renderHeatmap(items) {
             color: "#21262d",
             borderColor: "#30363d",
             textStyle: { color: "#e6edf3", fontSize: 12 },
-          },
-          emphasis: {
-            itemStyle: { color: "#30363d" },
           },
         },
         label: {
@@ -185,11 +187,7 @@ function renderHeatmap(items) {
               color: "#fff",
               lineHeight: 18,
             },
-            change: {
-              fontSize: 11,
-              color: "#e6edf3",
-              lineHeight: 14,
-            },
+            change: { fontSize: 11, color: "#e6edf3", lineHeight: 14 },
           },
         },
         upperLabel: {
@@ -205,6 +203,16 @@ function renderHeatmap(items) {
           borderWidth: 1,
           gapWidth: 1,
         },
+        emphasis: {
+          upperLabel: {
+            color: "#58a6ff",
+            backgroundColor: "#30363d",
+          },
+          itemStyle: {
+            borderColor: "#58a6ff",
+            borderWidth: 2,
+          },
+        },
         levels: [
           {
             itemStyle: { borderWidth: 4, gapWidth: 4, borderColor: "#0d1117" },
@@ -214,10 +222,16 @@ function renderHeatmap(items) {
               fontSize: 15,
               fontWeight: "bold",
             },
+            emphasis: {
+              upperLabel: { color: "#58a6ff", backgroundColor: "#30363d" },
+            },
           },
           {
             itemStyle: { borderWidth: 2, gapWidth: 2, borderColor: "#161b22" },
             upperLabel: { show: true, height: 22, fontSize: 12 },
+            emphasis: {
+              upperLabel: { color: "#58a6ff", backgroundColor: "#30363d" },
+            },
           },
           {
             itemStyle: { borderWidth: 1, gapWidth: 1 },
@@ -229,7 +243,6 @@ function renderHeatmap(items) {
 
   chart.setOption(option, true);
 
-  // Re-apply zoom if user was zoomed in
   if (currentZoomNode) {
     setTimeout(() => {
       chart.dispatchAction({
@@ -237,14 +250,24 @@ function renderHeatmap(items) {
         seriesIndex: 0,
         targetNodeId: currentZoomNode,
       });
-    }, 50);
+    }, 200);
   }
 
   chart.off("click");
   chart.on("click", function (params) {
-    if (params.data) {
-      currentZoomNode = params.data.name;
+    if (!params.data) return;
+
+    if (params.data.children && params.data.children.length > 0) {
+      currentZoomNode = params.data.id;
+      chart.dispatchAction({
+        type: "treemapZoomToNode",
+        seriesIndex: 0,
+        targetNodeId: params.data.id,
+      });
       updateBackButton();
+    } else {
+      window.location.href =
+        "/candlestick/" + encodeURIComponent(params.data.name);
     }
   });
 
@@ -255,9 +278,8 @@ document.getElementById("backBtn").onclick = () => {
   if (chart) {
     currentZoomNode = null;
     chart.dispatchAction({
-      type: "treemapZoomToNode",
+      type: "treemapRootToNode",
       seriesIndex: 0,
-      targetNodeId: "",
     });
     updateBackButton();
   }
@@ -267,22 +289,19 @@ document.getElementById("searchInput").addEventListener("keypress", (e) => {
   if (e.key === "Enter") searchStock();
 });
 
-// Initial
 if (initialData && initialData.data) {
   currentData = initialData.data;
   populateDropdowns(currentData);
   renderHeatmap(currentData);
 }
 
-// Refresh - preserve zoom
 setInterval(() => {
   fetch("/api/heatmap")
     .then((res) => res.json())
     .then((response) => {
       currentData = response.data || [];
       console.log("Refreshed data", currentData.length, "stocks");
-      populateDropdowns(currentData);
-      applyFilter(); // will re-render and re-apply currentZoomNode
+      applyFilter();
     })
     .catch((err) => console.error(err));
 }, 10000);

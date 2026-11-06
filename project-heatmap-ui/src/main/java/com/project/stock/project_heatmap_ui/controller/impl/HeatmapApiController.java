@@ -3,7 +3,7 @@ package com.project.stock.project_heatmap_ui.controller.impl;
 import org.springframework.web.bind.annotation.RestController;
 import com.project.stock.project_heatmap_ui.controller.HeatmapApiOperation;
 import com.project.stock.project_heatmap_ui.model.dto.HeatmapResponse;
-import com.project.stock.project_heatmap_ui.service.impl.HeatmapService;
+import com.project.stock.project_heatmap_ui.service.HeatmapService;
 
 @RestController
 public class HeatmapApiController implements HeatmapApiOperation {

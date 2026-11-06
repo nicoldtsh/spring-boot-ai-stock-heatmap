@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import com.project.stock.project_heatmap_ui.model.dto.HeatmapResponse;
+import com.project.stock.project_heatmap_ui.service.HeatmapService;
 
 @Service
 public class HeatmapServiceImpl implements HeatmapService {

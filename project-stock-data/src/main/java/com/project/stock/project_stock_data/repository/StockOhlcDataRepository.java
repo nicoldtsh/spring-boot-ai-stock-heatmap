@@ -9,9 +9,10 @@ import com.project.stock.project_stock_data.entity.StockOhlcDataEntity;
 
 @Repository
 public interface StockOhlcDataRepository
-    extends JpaRepository<StockOhlcDataEntity, Long> {
-  List<StockOhlcDataRepository> findByStock_SymbolOrderByTradeDateDesc(String symbol);
+        extends JpaRepository<StockOhlcDataEntity, Long> {
+    List<StockOhlcDataEntity> findByStock_SymbolOrderByTradeDateDesc(
+            String symbol);
 
-  Optional<StockOhlcDataRepository> findByStock_IdAndTradeDate(Long stockId,
-      LocalDate tradeDate);
+    Optional<StockOhlcDataEntity> findByStock_IdAndTradeDate(Long stockId,
+            LocalDate tradeDate);
 }
