@@ -10,5 +10,6 @@ finnhub:
   path:
     quote: "/quote"
     profile: "/stock/profile2"
+    news: "/company-news"
   api-key: ${FINNHUB_API_KEY:}
   

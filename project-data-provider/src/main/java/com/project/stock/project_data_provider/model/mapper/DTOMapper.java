@@ -1,13 +1,26 @@
 package com.project.stock.project_data_provider.model.mapper;
 
 import org.springframework.stereotype.Component;
+import com.project.stock.project_data_provider.dto.NewsDTO;
 import com.project.stock.project_data_provider.dto.ProfileDTO;
 import com.project.stock.project_data_provider.dto.QuoteDTO;
+import com.project.stock.project_data_provider.model.dto.NewsResponse;
 import com.project.stock.project_data_provider.model.dto.ProfileResponse;
 import com.project.stock.project_data_provider.model.dto.QuoteResponse;
 
 @Component
 public class DTOMapper {
+
+  public NewsDTO map(NewsResponse response) {
+    return NewsDTO.builder() //
+        .headline(response.getHeadline()) //
+        .summary(response.getSummary()) //
+        .source(response.getSource()) //
+        .url(response.getUrl()) //
+        .datetime(response.getDatetime()) //
+        .image(response.getImage()) //
+        .build();
+  }
 
   public QuoteDTO map(QuoteResponse response, String symbol) {
     return QuoteDTO.builder() //
