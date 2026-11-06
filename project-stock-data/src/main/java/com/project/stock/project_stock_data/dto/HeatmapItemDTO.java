@@ -1,4 +1,4 @@
-package com.project.stock.project_heatmap_ui.dto;
+package com.project.stock.project_stock_data.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class HeatmapDataDTO {
+public class HeatmapItemDTO {
   private String symbol;
   private String name;
   private String sector;

@@ -7,7 +7,7 @@ import com.project.stock.project_stock_data.entity.StockOhlcDataEntity;
 import tools.jackson.databind.JsonNode;
 
 @Component
-public class StockOhlcDataEntityMapper {
+public class EntityMapper {
   public StockOhlcDataEntity map(StockEntity stock, LocalDate tradeDate,
       JsonNode quote, int index) {
     JsonNode openNode = quote.path("open").get(index);

@@ -36,8 +36,9 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
 
   public ProfileUpdateServiceImpl(RestTemplate restTemplate,
       StockRepository stockRepository,
-      StockProfileRepository stockProfileRepository, StockProfileEntityMapper entityMapper,
-      StringRedisTemplate redisTemplate, ObjectMapper objectMapper) {
+      StockProfileRepository stockProfileRepository,
+      StockProfileEntityMapper entityMapper, StringRedisTemplate redisTemplate,
+      ObjectMapper objectMapper) {
     this.restTemplate = restTemplate;
     this.stockRepository = stockRepository;
     this.stockProfileRepository = stockProfileRepository;
@@ -59,8 +60,6 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
         return;
       }
 
-      profilecaCheDTO.setSymbol(symbol);
-
       StockEntity stock = stockRepository.findBySymbol(symbol).orElseThrow(
           () -> new RuntimeException("Stock not found: " + symbol));
 
@@ -72,7 +71,7 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
       }
 
       stockProfileRepository.save(profile);
-      
+
       String key = PROFILE_KEY_PREFIX + symbol;
       String json = objectMapper.writeValueAsString(profilecaCheDTO);
       redisTemplate.opsForValue().set(key, json);
@@ -98,5 +97,23 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
     }
     log.info("Daily profile update completed");
   }
+
+  @Override
+  public ProfileCacheDTO getProfile(String symbol) {
+    String key = PROFILE_KEY_PREFIX + symbol;
+    String json = this.redisTemplate.opsForValue().get(key);
+    if (json == null) {
+      return null;
+    }
+
+    try {
+      return this.objectMapper.readValue(json, ProfileCacheDTO.class);
+    } catch (Exception e) {
+      log.error("Failed to deserialize profile for {}", symbol, e);
+      return null;
+    }
+  }
+
 }
+
 

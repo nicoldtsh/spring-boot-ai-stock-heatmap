@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import com.project.stock.project_stock_data.entity.StockEntity;
-import com.project.stock.project_stock_data.model.mapper.StockOhlcDataEntityMapper;
+import com.project.stock.project_stock_data.model.mapper.EntityMapper;
 import com.project.stock.project_stock_data.repository.StockOhlcDataRepository;
 import com.project.stock.project_stock_data.repository.StockRepository;
 import com.project.stock.project_stock_data.service.OhlcUpdateService;
@@ -27,12 +27,12 @@ public class OhlcUpdateServiceImpl implements OhlcUpdateService {
   private final StockRepository stockRepository;
   private final StockOhlcDataRepository stockOhlcDataRepository;
   private final ObjectMapper objectMapper;
-  private final StockOhlcDataEntityMapper entityMapper;
+  private final EntityMapper entityMapper;
 
   public OhlcUpdateServiceImpl(RestTemplate restTemplate,
       StockRepository stockRepository,
       StockOhlcDataRepository stockOhlcDataRepository,
-      ObjectMapper objectMapper, StockOhlcDataEntityMapper entityMapper) {
+      ObjectMapper objectMapper, EntityMapper entityMapper) {
     this.restTemplate = restTemplate;
     this.stockRepository = stockRepository;
     this.stockOhlcDataRepository = stockOhlcDataRepository;

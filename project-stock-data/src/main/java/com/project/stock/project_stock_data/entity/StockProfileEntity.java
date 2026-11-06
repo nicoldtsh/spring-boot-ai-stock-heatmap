@@ -55,7 +55,7 @@ public class StockProfileEntity {
   private String website;
 
   @OneToOne
-  @JoinColumn(name = "symbol", nullable = false, unique = true)
+  @JoinColumn(nullable = false, unique = true)
   @Setter
   private StockEntity stockEntity;
 }
