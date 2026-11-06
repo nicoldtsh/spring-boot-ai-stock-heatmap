@@ -1,13 +1,292 @@
-console.log("Initial heatmap data:", initialData);
+let chart = null;
+let currentData = [];
+let currentZoomNode = null; // remember current zoom target name
 
-// Example: refresh every 10 seconds
+function getColor(changePercent) {
+  if (changePercent == null || isNaN(changePercent)) return "#484f58";
+  if (changePercent <= -3) return "#d32f2f";
+  if (changePercent <= -1) return "#f44336";
+  if (changePercent < 1) return "#888888";
+  if (changePercent < 3) return "#4caf50";
+  return "#2e7d32";
+}
+
+function buildTreeData(items) {
+  const sectorMap = {};
+
+  items.forEach((item) => {
+    const sector = item.sector || "Unknown";
+    const sub = item.subIndustry || "Other";
+
+    if (!sectorMap[sector]) sectorMap[sector] = {};
+    if (!sectorMap[sector][sub]) sectorMap[sector][sub] = [];
+
+    sectorMap[sector][sub].push({
+      name: item.symbol,
+      value: item.marketCap || 1,
+      changePercent: item.changePercent || 0,
+      itemStyle: { color: getColor(item.changePercent) },
+    });
+  });
+
+  return Object.keys(sectorMap).map((sector) => ({
+    name: sector,
+    children: Object.keys(sectorMap[sector]).map((sub) => ({
+      name: sub,
+      children: sectorMap[sector][sub],
+    })),
+  }));
+}
+
+function populateDropdowns(items) {
+  const sectorSelect = document.getElementById("sectorSelect");
+  const subSelect = document.getElementById("subIndustrySelect");
+  const sectors = [...new Set(items.map((i) => i.sector || "Unknown"))].sort();
+
+  sectorSelect.innerHTML = '<option value="">All Sectors</option>';
+  sectors.forEach((s) => {
+    const opt = document.createElement("option");
+    opt.value = s;
+    opt.textContent = s;
+    sectorSelect.appendChild(opt);
+  });
+
+  sectorSelect.onchange = () => {
+    const sector = sectorSelect.value;
+    subSelect.disabled = !sector;
+    subSelect.innerHTML = '<option value="">All Sub-Industries</option>';
+    if (sector) {
+      const subs = [
+        ...new Set(
+          items
+            .filter((i) => (i.sector || "Unknown") === sector)
+            .map((i) => i.subIndustry || "Other"),
+        ),
+      ].sort();
+      subs.forEach((sub) => {
+        const opt = document.createElement("option");
+        opt.value = sub;
+        opt.textContent = sub;
+        subSelect.appendChild(opt);
+      });
+    }
+    currentZoomNode = null;
+    applyFilter();
+  };
+
+  subSelect.onchange = () => {
+    currentZoomNode = null;
+    applyFilter();
+  };
+}
+
+function applyFilter() {
+  const sector = document.getElementById("sectorSelect").value;
+  const sub = document.getElementById("subIndustrySelect").value;
+  let filtered = currentData;
+
+  if (sector) {
+    filtered = filtered.filter((i) => (i.sector || "Unknown") === sector);
+  }
+  if (sub) {
+    filtered = filtered.filter((i) => (i.subIndustry || "Other") === sub);
+  }
+
+  renderHeatmap(filtered);
+}
+
+function searchStock() {
+  const query = document
+    .getElementById("searchInput")
+    .value.trim()
+    .toUpperCase();
+  if (!query) return;
+
+  const found = currentData.find((i) => i.symbol === query);
+  if (found) {
+    document.getElementById("sectorSelect").value = found.sector || "";
+    document.getElementById("sectorSelect").dispatchEvent(new Event("change"));
+    setTimeout(() => {
+      document.getElementById("subIndustrySelect").value =
+        found.subIndustry || "";
+      document
+        .getElementById("subIndustrySelect")
+        .dispatchEvent(new Event("change"));
+    }, 50);
+  } else {
+    alert("Symbol not found");
+  }
+}
+
+function updateBackButton() {
+  document.getElementById("backBtn").disabled = !currentZoomNode;
+}
+
+function renderHeatmap(items) {
+  if (!chart) {
+    chart = echarts.init(document.getElementById("heatmap"), "dark");
+  }
+
+  const treeData = buildTreeData(items);
+
+  const option = {
+    backgroundColor: "#0d1117",
+    tooltip: {
+      backgroundColor: "#21262d",
+      borderColor: "#30363d",
+      textStyle: { color: "#e6edf3" },
+      formatter: function (info) {
+        const d = info.data;
+        if (!d || d.children) return d.name || "";
+        const change = d.changePercent || 0;
+        const sign = change >= 0 ? "+" : "";
+        const cap =
+          d.value >= 1e12
+            ? (d.value / 1e12).toFixed(2) + "T"
+            : d.value >= 1e9
+              ? (d.value / 1e9).toFixed(2) + "B"
+              : (d.value / 1e6).toFixed(2) + "M";
+        return `<b>${d.name}</b><br/>Change: ${sign}${change.toFixed(2)}%<br/>Market Cap: ${cap}`;
+      },
+    },
+    series: [
+      {
+        type: "treemap",
+        data: treeData,
+        width: "100%",
+        height: "100%",
+        roam: false,
+        nodeClick: "zoomToNode",
+        breadcrumb: {
+          show: true,
+          height: 28,
+          itemStyle: {
+            color: "#21262d",
+            borderColor: "#30363d",
+            textStyle: { color: "#e6edf3", fontSize: 12 },
+          },
+          emphasis: {
+            itemStyle: { color: "#30363d" },
+          },
+        },
+        label: {
+          show: true,
+          formatter: function (params) {
+            const d = params.data;
+            if (d.children) return d.name;
+            const change = d.changePercent || 0;
+            const sign = change >= 0 ? "+" : "";
+            return `{symbol|${d.name}}\n{change|${sign}${change.toFixed(2)}%}`;
+          },
+          rich: {
+            symbol: {
+              fontSize: 14,
+              fontWeight: "bold",
+              color: "#fff",
+              lineHeight: 18,
+            },
+            change: {
+              fontSize: 11,
+              color: "#e6edf3",
+              lineHeight: 14,
+            },
+          },
+        },
+        upperLabel: {
+          show: true,
+          height: 24,
+          color: "#e6edf3",
+          backgroundColor: "#161b22",
+          fontSize: 13,
+          fontWeight: "600",
+        },
+        itemStyle: {
+          borderColor: "#0d1117",
+          borderWidth: 1,
+          gapWidth: 1,
+        },
+        levels: [
+          {
+            itemStyle: { borderWidth: 4, gapWidth: 4, borderColor: "#0d1117" },
+            upperLabel: {
+              show: true,
+              height: 28,
+              fontSize: 15,
+              fontWeight: "bold",
+            },
+          },
+          {
+            itemStyle: { borderWidth: 2, gapWidth: 2, borderColor: "#161b22" },
+            upperLabel: { show: true, height: 22, fontSize: 12 },
+          },
+          {
+            itemStyle: { borderWidth: 1, gapWidth: 1 },
+          },
+        ],
+      },
+    ],
+  };
+
+  chart.setOption(option, true);
+
+  // Re-apply zoom if user was zoomed in
+  if (currentZoomNode) {
+    setTimeout(() => {
+      chart.dispatchAction({
+        type: "treemapZoomToNode",
+        seriesIndex: 0,
+        targetNodeId: currentZoomNode,
+      });
+    }, 50);
+  }
+
+  chart.off("click");
+  chart.on("click", function (params) {
+    if (params.data) {
+      currentZoomNode = params.data.name;
+      updateBackButton();
+    }
+  });
+
+  updateBackButton();
+}
+
+document.getElementById("backBtn").onclick = () => {
+  if (chart) {
+    currentZoomNode = null;
+    chart.dispatchAction({
+      type: "treemapZoomToNode",
+      seriesIndex: 0,
+      targetNodeId: "",
+    });
+    updateBackButton();
+  }
+};
+
+document.getElementById("searchInput").addEventListener("keypress", (e) => {
+  if (e.key === "Enter") searchStock();
+});
+
+// Initial
+if (initialData && initialData.data) {
+  currentData = initialData.data;
+  populateDropdowns(currentData);
+  renderHeatmap(currentData);
+}
+
+// Refresh - preserve zoom
 setInterval(() => {
   fetch("/api/heatmap")
     .then((res) => res.json())
     .then((response) => {
-      const data = response.data; // 取出裡面的陣列
-      console.log("Refreshed data", data.length, "stocks");
-      // TODO: update heatmap visualization
+      currentData = response.data || [];
+      console.log("Refreshed data", currentData.length, "stocks");
+      populateDropdowns(currentData);
+      applyFilter(); // will re-render and re-apply currentZoomNode
     })
     .catch((err) => console.error(err));
 }, 10000);
+
+window.addEventListener("resize", () => {
+  if (chart) chart.resize();
+});

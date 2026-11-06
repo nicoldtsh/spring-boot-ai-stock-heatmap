@@ -1,0 +1,20 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Stock Heatmap</title>
+    <link rel="stylesheet" th:href="@{./css/style.css}" />
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  </head>
+  <body>
+    <h1>Stock Heatmap</h1>
+    <div id="heatmap"></div>
+
+    <script th:inline="javascript">
+      /*<![CDATA[*/
+      const initialData = /*[[${initialData}]]*/ { data: [] };
+      /*]]>*/
+    </script>
+    <script th:src="@{./js/heatmap.js}"></script>
+  </body>
+</html>

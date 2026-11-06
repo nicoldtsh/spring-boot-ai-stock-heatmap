@@ -3,17 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <title>Stock Heatmap</title>
-    <link rel="stylesheet" th:href="@{./css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
   </head>
   <body>
-    <h1>Stock Heatmap</h1>
+    <div class="header">
+      <h1>Stock Heatmap</h1>
+
+      <div class="controls">
+        <select id="sectorSelect">
+          <option value="">All Sectors</option>
+        </select>
+        <select id="subIndustrySelect" disabled>
+          <option value="">All Sub-Industries</option>
+        </select>
+        <input type="text" id="searchInput" placeholder="Search symbol..." />
+        <button id="backBtn">Back</button>
+      </div>
+
+      <div class="legend">
+        <div class="legend-blocks">
+          <div class="block" style="background: #d32f2f" title="< -3%"></div>
+          <div
+            class="block"
+            style="background: #f44336"
+            title="-3% ~ -1%"
+          ></div>
+          <div class="block" style="background: #888" title="-1% ~ +1%"></div>
+          <div
+            class="block"
+            style="background: #4caf50"
+            title="+1% ~ +3%"
+          ></div>
+          <div class="block" style="background: #2e7d32" title="> +3%"></div>
+        </div>
+        <span class="legend-label"
+          >-5% &nbsp;&nbsp;&nbsp; 0% &nbsp;&nbsp;&nbsp; +5%</span
+        >
+      </div>
+    </div>
+
     <div id="heatmap"></div>
 
     <script th:inline="javascript">
       /*<![CDATA[*/
-      const initialData = /*[[${initialData}]]*/ [];
+      const initialData = /*[[${initialData}]]*/ { data: [] };
       /*]]>*/
     </script>
-    <script th:src="@{./js/heatmap.js}"></script>
+    <script th:src="@{/js/heatmap.js}"></script>
   </body>
 </html>
