@@ -16,11 +16,11 @@ public class HeatmapServiceImpl implements HeatmapService {
   }
 
   @Value(value = "${stock-data.base-url}")
-  private String stockDateBaseUrl;
+  private String stockDataBaseUrl;
 
   @Override
   public HeatmapResponse getHeatmapData() {
-    String url = stockDateBaseUrl + "/heatmap";
+    String url = stockDataBaseUrl + "/heatmap";
     return this.restTemplate.getForObject(url, HeatmapResponse.class);
   }
 }
