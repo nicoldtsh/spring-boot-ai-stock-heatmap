@@ -1,7 +1,5 @@
 package com.project.stock.project_stock_data.service.impl;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -32,6 +30,10 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
   @Value(value = "${data-provider.base-url}")
   private String dataProviderBaseUrl;
 
+
+  @Value(value = "${data-provider.path.profile}")
+  private String profilePath;
+
   private static final String PROFILE_KEY_PREFIX = "profile:";
 
   public ProfileUpdateServiceImpl(RestTemplate restTemplate,
@@ -50,7 +52,7 @@ public class ProfileUpdateServiceImpl implements ProfileUpdateService {
   @Override
   public void updateProfile(String symbol) {
     try {
-      String url = dataProviderBaseUrl + "/profile/" + symbol;
+      String url = dataProviderBaseUrl + profilePath + "/" + symbol;
 
       ProfileCacheDTO profilecaCheDTO =
           restTemplate.getForObject(url, ProfileCacheDTO.class);

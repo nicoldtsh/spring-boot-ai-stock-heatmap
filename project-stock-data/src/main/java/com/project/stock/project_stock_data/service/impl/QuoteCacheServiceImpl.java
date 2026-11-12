@@ -29,11 +29,14 @@ public class QuoteCacheServiceImpl implements QuoteCacheService {
   @Value(value = "${data-provider.base-url}")
   private String dataProviderBaseUrl;
 
+  @Value(value = "${data-provider.path.quote}")
+  private String quotePath;
+
 
   @Override
   public void refreshQuote(String symbol) {
     try {
-      String url = dataProviderBaseUrl + "/quote/" + symbol;
+      String url = dataProviderBaseUrl + quotePath + "/" + symbol;
       QuoteCacheDTO quoteCacheDTO =
           this.restTemplate.getForObject(url, QuoteCacheDTO.class);
 

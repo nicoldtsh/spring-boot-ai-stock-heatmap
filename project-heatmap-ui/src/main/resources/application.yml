@@ -7,3 +7,9 @@ server:
 
 stock-data:
   base-url: "http://localhost:8081/api/v1"
+  path:
+    quote: "/quote"
+    profile: "/stock/profile2"
+    news: "/news"
+    ohlc: "/ohlc"
+    heatmap: "/heatmap"

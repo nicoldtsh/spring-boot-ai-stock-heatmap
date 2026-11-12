@@ -1,25 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title th:text="${symbol} + ' Candlestick'">Candlestick</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
     <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-</head>
-<body>
+  </head>
+  <body>
     <div class="header">
-        <h1 th:text="${symbol} + ' Candlestick Chart'">Candlestick</h1>
-        <a href="/" style="color:#58a6ff; text-decoration:none;">← Back to Heatmap</a>
+      <h1 th:text="${symbol} + ' Candlestick Chart'">Candlestick</h1>
+      <a href="/" style="color: #58a6ff; text-decoration: none"
+        >← Back to Heatmap</a
+      >
     </div>
-    <div id="candlestick" style="width:100%; height:calc(100vh - 56px);"></div>
+    <div
+      id="candlestick"
+      style="width: 100%; height: calc(100vh - 356px)"
+    ></div>
+
+    <div class="news-section">
+      <h2>Recent News</h2>
+      <div th:if="${newsList == null or newsList.isEmpty()}">
+        <p style="color: #8b949e">No recent news available.</p>
+      </div>
+      <div th:each="news : ${newsList}" class="news-item">
+        <h3 th:text="${news.headline}">Headline</h3>
+        <p th:text="${news.summary}">Summary</p>
+        <div class="meta">
+          <span th:text="${news.source}">Source</span>
+        </div>
+        <a th:href="${news.url}" target="_blank">Read more</a>
+      </div>
+    </div>
 
     <script th:inline="javascript">
-        /*<![CDATA[*/
-        const symbol = /*[[${symbol}]]*/ '';
-        const ohlcData = /*[[${ohlcData}]]*/ [];
-        /*]]>*/
+      /*<![CDATA[*/
+      const symbol = /*[[${symbol}]]*/ "";
+      const ohlcData = /*[[${ohlcData}]]*/ [];
+      /*]]>*/
     </script>
     <script th:src="@{/js/candlestick.js}"></script>
-</body>
+  </body>
 </html>
-

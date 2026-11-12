@@ -4,5 +4,5 @@ import java.util.List;
 import com.project.stock.project_heatmap_ui.model.dto.NewsItemResponse;
 
 public interface NewsService {
-  List<NewsItemResponse> getCompanyNews(String symbol);
+  List<NewsItemResponse> getNews(String symbol);
 }

@@ -29,13 +29,6 @@ data-provider:
   path:
     quote: "/quote"
     profile: "/stock/profile2"
-    news: ""
-
-
-  finnhub:
-  base-url: "https://finnhub.io/api/v1"
-  path:
-    quote: "/quote"
-    profile: "/stock/profile2"
-    news: "/company-news"
-  api-key: ${FINNHUB_API_KEY:}
+    news: "/news"
+    ohlc: "/ohlc"
+    heatmap: "/heatmap"
