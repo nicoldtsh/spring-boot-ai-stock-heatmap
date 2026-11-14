@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Builder
@@ -17,4 +18,7 @@ public class NewsItemDTO {
   private String url;
   private Long datetime;
   private String image;
+
+  @Setter
+  private String sentiment;
 }

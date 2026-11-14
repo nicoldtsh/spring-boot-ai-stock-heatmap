@@ -19,17 +19,61 @@
     ></div>
 
     <div class="news-section">
-      <h2>Recent News</h2>
-      <div th:if="${newsList == null or newsList.isEmpty()}">
-        <p style="color: #8b949e">No recent news available.</p>
+      <h2>News Analysis</h2>
+      <div th:if="${newsAnalysis == null}">
+        <p style="color: #8b949e">Loading analysis...</p>
       </div>
-      <div th:each="news : ${newsList}" class="news-item">
-        <h3 th:text="${news.headline}">Headline</h3>
-        <p th:text="${news.summary}">Summary</p>
-        <div class="meta">
-          <span th:text="${news.source}">Source</span>
+      <div th:if="${newsAnalysis != null}">
+        <div
+          style="
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <strong th:text="${newsAnalysis.overallPrediction}"
+              >Prediction</strong
+            >
+            <span
+              th:text="${'Confidence: ' + #numbers.formatDecimal(newsAnalysis.confidence, 1, 2)}"
+              >0.00</span
+            >
+          </div>
+          <p
+            th:text="${newsAnalysis.explanation}"
+            style="margin: 8px 0; color: #e6edf3"
+          ></p>
+          <p
+            style="font-size: 11px; color: #6e7681"
+            th:text="${newsAnalysis.disclaimer}"
+          ></p>
         </div>
-        <a th:href="${news.url}" target="_blank">Read more</a>
+
+        <div th:each="news : ${newsAnalysis.newsList}" class="news-item">
+          <h3 th:text="${news.headline}">Headline</h3>
+          <p th:text="${news.summary}">Summary</p>
+          <div class="meta">
+            <span th:text="${news.source}">Source</span>
+            <span
+              th:if="${news.sentiment}"
+              th:text="${news.sentiment}"
+              th:style="${news.sentiment == 'Positive'} ? 'color:#3fb950; margin-left:8px; font-weight:bold;' : 
+                                    (${news.sentiment == 'Negative'} ? 'color:#f85149; margin-left:8px; font-weight:bold;' : 
+                                    'color:#8b949e; margin-left:8px;')"
+            >
+            </span>
+          </div>
+          <a th:href="${news.url}" target="_blank">Read more</a>
+        </div>
       </div>
     </div>
 

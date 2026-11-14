@@ -1,9 +1,8 @@
 package com.project.stock.project_stock_data.controller.impl;
 
-import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 import com.project.stock.project_stock_data.controller.NewsOperation;
-import com.project.stock.project_stock_data.dto.NewsItemDTO;
+import com.project.stock.project_stock_data.dto.NewsAnalysisDTO;
 import com.project.stock.project_stock_data.service.NewsService;
 
 @RestController
@@ -15,7 +14,7 @@ public class NewsController implements NewsOperation {
   }
 
   @Override
-  public List<NewsItemDTO> getNews(String symbol) {
-    return this.newsService.getNews(symbol);
+  public NewsAnalysisDTO getNews(String symbol) {
+    return this.newsService.getCompanyNewsAnalysis(symbol);
   }
 }

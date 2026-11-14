@@ -1,13 +1,9 @@
 package com.project.stock.project_heatmap_ui.service.impl;
 
-import java.util.Collections;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import com.project.stock.project_heatmap_ui.model.dto.NewsItemResponse;
+import com.project.stock.project_heatmap_ui.model.dto.NewsAnalysisResponse;
 import com.project.stock.project_heatmap_ui.service.NewsService;
 
 
@@ -27,21 +23,14 @@ public class NewsServiceImpl implements NewsService {
   }
 
   @Override
-  public List<NewsItemResponse> getNews(String symbol) {
+  public NewsAnalysisResponse getNews(String symbol) {
 
     String url = stockDataBaseUrl + newsPath + "/" + symbol;
-    List<NewsItemResponse> result = null;
 
     try {
-      result = this.restTemplate.exchange( //
-          url, //
-          HttpMethod.GET, //
-          null, //
-          new ParameterizedTypeReference<List<NewsItemResponse>>() {}) //
-          .getBody();
+      return this.restTemplate.getForObject(url, NewsAnalysisResponse.class);
     } catch (Exception e) {
-      return Collections.emptyList();
+      return null;
     }
-    return result != null ? result : Collections.emptyList();
   }
 }

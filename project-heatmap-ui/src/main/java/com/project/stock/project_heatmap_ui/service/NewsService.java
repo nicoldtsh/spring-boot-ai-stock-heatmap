@@ -1,8 +1,7 @@
 package com.project.stock.project_heatmap_ui.service;
 
-import java.util.List;
-import com.project.stock.project_heatmap_ui.model.dto.NewsItemResponse;
+import com.project.stock.project_heatmap_ui.model.dto.NewsAnalysisResponse;
 
 public interface NewsService {
-  List<NewsItemResponse> getNews(String symbol);
+  NewsAnalysisResponse getNews(String symbol);
 }

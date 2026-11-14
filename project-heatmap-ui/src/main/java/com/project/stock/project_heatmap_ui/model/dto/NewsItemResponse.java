@@ -16,4 +16,6 @@ public class NewsItemResponse {
   private String url;
   private Long datetime;
   private String image;
+
+  private String sentiment;
 }

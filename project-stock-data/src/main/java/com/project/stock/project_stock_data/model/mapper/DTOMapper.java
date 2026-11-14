@@ -4,6 +4,8 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import com.project.stock.project_stock_data.dto.HeatmapItemDTO;
 import com.project.stock.project_stock_data.dto.HeatmapResponseDTO;
+import com.project.stock.project_stock_data.dto.NewsAnalysisDTO;
+import com.project.stock.project_stock_data.dto.NewsItemDTO;
 import com.project.stock.project_stock_data.dto.OhlcDTO;
 import com.project.stock.project_stock_data.dto.ProfileCacheDTO;
 import com.project.stock.project_stock_data.dto.QuoteCacheDTO;
@@ -12,6 +14,16 @@ import com.project.stock.project_stock_data.entity.StockOhlcDataEntity;
 
 @Component
 public class DTOMapper {
+
+  public NewsAnalysisDTO map(List<NewsItemDTO> newsList, String prediction,
+      Double confidence, String explanation) {
+    return NewsAnalysisDTO.builder() //
+        .newsList(newsList) //
+        .overallPrediction(prediction) //
+        .confidence(confidence) //
+        .explanation(explanation) //
+        .build();
+  }
 
   public OhlcDTO map(StockOhlcDataEntity entity) {
     return OhlcDTO.builder() //

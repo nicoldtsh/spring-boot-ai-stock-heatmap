@@ -23,7 +23,7 @@ public class CandlestickController implements CandlestickOperation {
   public String candlestick(String symbol, Model model) {
     model.addAttribute("symbol", symbol);
     model.addAttribute("ohlcData", ohlcService.getOhlc(symbol));
-    model.addAttribute("newsList", newsService.getNews(symbol));
+    model.addAttribute("newsAnalysis", newsService.getNews(symbol));
     return "candlestick";
   }
 }

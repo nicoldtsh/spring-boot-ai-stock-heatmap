@@ -32,3 +32,8 @@ data-provider:
     news: "/news"
     ohlc: "/ohlc"
     heatmap: "/heatmap"
+
+ollama:
+  base-url: "http://localhost:11434/api/generate"
+  model:
+    llama: "llama3.2"
