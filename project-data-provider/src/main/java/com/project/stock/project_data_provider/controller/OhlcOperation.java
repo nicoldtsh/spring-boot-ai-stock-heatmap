@@ -1,0 +1,14 @@
+package com.project.stock.project_data_provider.controller;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import com.project.stock.project_data_provider.dto.OhlcDTO;
+
+@RequestMapping("/api/v1")
+public interface OhlcOperation {
+
+  @GetMapping("/ohlc/{symbol}")
+  List<OhlcDTO> getRecentOhlc(@PathVariable String symbol);
+}
