@@ -25,6 +25,7 @@ function buildTreeData(items) {
       name: item.symbol,
       value: item.marketCap || 1,
       changePercent: item.changePercent || 0,
+      lastUpdated: item.lastUpdated || null,
       itemStyle: { color: getColor(item.changePercent) },
     });
   });
@@ -75,12 +76,10 @@ function populateDropdowns(items) {
         subSelect.appendChild(opt);
       });
     }
-    currentZoomNode = null;
     applyFilter();
   };
 
   subSelect.onchange = () => {
-    currentZoomNode = null;
     applyFilter();
   };
 }
@@ -88,16 +87,16 @@ function populateDropdowns(items) {
 function applyFilter() {
   const sector = document.getElementById("sectorSelect").value;
   const sub = document.getElementById("subIndustrySelect").value;
-  let filtered = currentData;
 
-  if (sector) {
-    filtered = filtered.filter((i) => (i.sector || "Unknown") === sector);
-  }
-  if (sub) {
-    filtered = filtered.filter((i) => (i.subIndustry || "Other") === sub);
+  if (sub && sector) {
+    currentZoomNode = sector + "/" + sub;
+  } else if (sector) {
+    currentZoomNode = sector;
+  } else {
+    currentZoomNode = null;
   }
 
-  renderHeatmap(filtered);
+  renderHeatmap(currentData);
 }
 
 function searchStock() {
@@ -178,9 +177,7 @@ function renderHeatmap(items) {
             if (d.children) return d.name;
             const change = d.changePercent || 0;
             const sign = change >= 0 ? "+" : "";
-            const updated = d.lastUpdated
-              ? d.lastUpdated.slice(11, 16)
-              : "--:--";
+            const updated = d.lastUpdated ? d.lastUpdated.slice(11, 16) : "--:--";
             return `{symbol|${d.name}}\n{change|${sign}${change.toFixed(2)}%}\n{updated|${updated}}`;
           },
           rich: {
@@ -190,8 +187,8 @@ function renderHeatmap(items) {
               color: "#fff",
               lineHeight: 18,
             },
-            change: { fontSize: 12, color: "#e6edf3", lineHeight: 14 },
-            updated: { fontSize: 11, color: "#e6edf3", lineHeight: 13 },
+            change: { fontSize: 11, color: "#e6edf3", lineHeight: 14 },
+            updated: { fontSize: 10, color: "#8b949e", lineHeight: 13 },
           },
         },
         upperLabel: {
@@ -281,6 +278,11 @@ function renderHeatmap(items) {
 document.getElementById("backBtn").onclick = () => {
   if (chart) {
     currentZoomNode = null;
+    const sectorSelect = document.getElementById("sectorSelect");
+    const subSelect = document.getElementById("subIndustrySelect");
+    sectorSelect.value = "";
+    subSelect.value = "";
+    subSelect.disabled = true;
     chart.dispatchAction({
       type: "treemapRootToNode",
       seriesIndex: 0,
