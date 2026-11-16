@@ -1,4 +1,4 @@
-package com.project.stock.project_stock_data.controller;
+package com.project.stock.project_stock_data.controller.impl;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

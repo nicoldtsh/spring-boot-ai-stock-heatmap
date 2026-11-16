@@ -29,12 +29,14 @@ public class OhlcServiceImpl implements OhlcService {
   }
 
   @Override
-  public List<OhlcDTO> getRecentOhlc(String symbol) {
+  public List<OhlcDTO> getRecentOhlc(String symbol, LocalDate from) {
     List<OhlcDTO> result = new ArrayList<>();
 
     try {
       long period2 = Instant.now().getEpochSecond();
-      long period1 = period2 - (10L * 24 * 60 * 60);
+
+      LocalDate startDate = from != null ? from : LocalDate.of(2021, 1, 1);
+      long period1 = startDate.atStartOfDay(ZoneOffset.UTC).toEpochSecond();
 
       String url = String.format(
           "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=%d&period2=%d&interval=1d&events=history",

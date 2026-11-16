@@ -1,5 +1,6 @@
 package com.project.stock.project_data_provider.controller.impl;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 import com.project.stock.project_data_provider.controller.OhlcOperation;
@@ -16,7 +17,7 @@ public class OhlcController implements OhlcOperation {
   }
 
   @Override
-  public List<OhlcDTO> getRecentOhlc(String symbol) {
-    return this.ohlcService.getRecentOhlc(symbol);
+  public List<OhlcDTO> getRecentOhlc(String symbol, LocalDate from) {
+    return this.ohlcService.getRecentOhlc(symbol, from);
   }
 }

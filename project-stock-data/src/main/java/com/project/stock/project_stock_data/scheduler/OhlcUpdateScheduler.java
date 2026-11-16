@@ -15,7 +15,7 @@ public class OhlcUpdateScheduler {
   }
 
 
-  @Scheduled(cron = "0 0 6 * * ?")
+  @Scheduled(cron = "0 0 6 * * MON-FRI")
   public void updaupdateOhlcDaily() {
     log.info("Triggered daily OHLC update");
     ohlcUpdateService.updateAllOhlc();

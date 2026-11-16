@@ -28,7 +28,7 @@
       <div
         th:if="${!newsUnavailable and (newsAnalysis == null or newsAnalysis.newsList == null or newsAnalysis.newsList.isEmpty())}"
       >
-        <p style="color: #8b949e">暫無新聞資料</p>
+        <p style="color: #8b949e">No news available</p>
       </div>
 
       <div
@@ -83,7 +83,9 @@
             >
             </span>
           </div>
-          <a th:href="${news.url}" target="_blank">Read more</a>
+          <a th:href="${news.url}" target="_blank" rel="noopener noreferrer"
+            >Read more</a
+          >
         </div>
       </div>
     </div>
