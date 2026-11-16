@@ -13,7 +13,6 @@ import com.project.stock.project_stock_data.repository.StockOhlcDataRepository;
 import com.project.stock.project_stock_data.repository.StockRepository;
 import com.project.stock.project_stock_data.service.OhlcUpdateService;
 import lombok.extern.slf4j.Slf4j;
-import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Service
@@ -27,7 +26,7 @@ public class OhlcUpdateServiceImpl implements OhlcUpdateService {
   public OhlcUpdateServiceImpl(RestTemplate restTemplate,
       StockRepository stockRepository,
       StockOhlcDataRepository stockOhlcDataRepository,
-      ObjectMapper objectMapper, EntityMapper entityMapper) {
+      EntityMapper entityMapper) {
     this.restTemplate = restTemplate;
     this.stockRepository = stockRepository;
     this.stockOhlcDataRepository = stockOhlcDataRepository;
@@ -40,37 +39,33 @@ public class OhlcUpdateServiceImpl implements OhlcUpdateService {
 
   @Override
   public void updateOhlc(String symbol) {
-    try {
-      StockEntity stock = this.stockRepository.findBySymbol(symbol).orElseThrow(
-          () -> new RuntimeException("Stock not found: " + symbol));
 
-      String url = dataProviderBaseUrl + "/ohlc/" + symbol;
+    StockEntity stock = this.stockRepository.findBySymbol(symbol)
+        .orElseThrow(() -> new RuntimeException("Stock not found: " + symbol));
 
-      List<OhlcDTO> ohlcList = restTemplate.exchange(url, HttpMethod.GET, null,
-          new ParameterizedTypeReference<List<OhlcDTO>>() {}).getBody();
+    String url = dataProviderBaseUrl + "/ohlc/" + symbol;
 
-      if (ohlcList == null || ohlcList.isEmpty()) {
-        log.warn("No OHLC data returned for {}", symbol);
-        return;
-      }
+    List<OhlcDTO> ohlcList = restTemplate.exchange(url, HttpMethod.GET, null,
+        new ParameterizedTypeReference<List<OhlcDTO>>() {}).getBody();
 
-      int inserted = 0;
-      for (OhlcDTO dto : ohlcList) {
-        if (stockOhlcDataRepository
-            .findByStock_IdAndTradeDate(stock.getId(), dto.getTradeDate())
-            .isPresent()) {
-          continue;
-        }
-
-        this.stockOhlcDataRepository.save(this.entityMapper.map(stock, dto));
-        inserted++;
-      }
-
-      log.info("Updated OHLC for {}: inserted {} new records", symbol,
-          inserted);
-    } catch (Exception e) {
-      log.error("Failed to update OHLC for {}: {}", symbol, e.getMessage());
+    if (ohlcList == null || ohlcList.isEmpty()) {
+      log.warn("No OHLC data returned for {}", symbol);
+      throw new RuntimeException("No OHLC data returned for " + symbol);
     }
+
+    int inserted = 0;
+    for (OhlcDTO dto : ohlcList) {
+      if (stockOhlcDataRepository
+          .findByStock_IdAndTradeDate(stock.getId(), dto.getTradeDate())
+          .isPresent()) {
+        continue;
+      }
+
+      this.stockOhlcDataRepository.save(this.entityMapper.map(stock, dto));
+      inserted++;
+    }
+
+    log.info("Updated OHLC for {}: inserted {} new records", symbol, inserted);
   }
 
 
@@ -78,16 +73,39 @@ public class OhlcUpdateServiceImpl implements OhlcUpdateService {
   public void updateAllOhlc() {
     List<StockEntity> stocks = this.stockRepository.findAll();
     log.info("Starting daily OHLC update for {} stocks", stocks.size());
+
+    int successCount = 0;
+    int failureCount = 0;
+    boolean interrupted = false;
+
     for (StockEntity stock : stocks) {
-      updateOhlc(stock.getSymbol());
+      try {
+        updateOhlc(stock.getSymbol());
+        successCount++;
+      } catch (RuntimeException e) {
+        log.error("Failed to update OHLC for {}: {}", stock.getSymbol(), e);
+        failureCount++;
+      }
+
       try {
         Thread.sleep(2000);
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
+        interrupted = true;
         break;
       }
     }
-    log.info("Daily OHLC update completed");
+
+    if (interrupted) {
+      log.warn(
+          "Daily OHLC update interrupted. Success: {}, Failure: {}, Remaining: {}",
+          successCount, failureCount,
+          stocks.size() - successCount - failureCount);
+    } else {
+      log.info("Daily OHLC update completed. Success: {}, Failure: {}",
+          successCount, failureCount);
+    }
+
 
   }
 
