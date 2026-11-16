@@ -20,10 +20,20 @@
 
     <div class="news-section">
       <h2>News Analysis</h2>
-      <div th:if="${newsAnalysis == null}">
-        <p style="color: #8b949e">Loading analysis...</p>
+
+      <div th:if="${newsUnavailable}">
+        <p style="color: #8b949e">News analysis temporarily unavailable</p>
       </div>
-      <div th:if="${newsAnalysis != null}">
+
+      <div
+        th:if="${!newsUnavailable and (newsAnalysis == null or newsAnalysis.newsList == null or newsAnalysis.newsList.isEmpty())}"
+      >
+        <p style="color: #8b949e">暫無新聞資料</p>
+      </div>
+
+      <div
+        th:if="${!newsUnavailable and newsAnalysis != null and newsAnalysis.newsList != null and !newsAnalysis.newsList.isEmpty()}"
+      >
         <div
           style="
             background: #21262d;
@@ -44,6 +54,7 @@
               >Prediction</strong
             >
             <span
+              th:if="${newsAnalysis.confidence != null}"
               th:text="${'Confidence: ' + #numbers.formatDecimal(newsAnalysis.confidence, 1, 2)}"
               >0.00</span
             >

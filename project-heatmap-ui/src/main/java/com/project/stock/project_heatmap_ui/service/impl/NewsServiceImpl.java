@@ -2,11 +2,13 @@ package com.project.stock.project_heatmap_ui.service.impl;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import com.project.stock.project_heatmap_ui.model.dto.NewsAnalysisResponse;
 import com.project.stock.project_heatmap_ui.service.NewsService;
+import lombok.extern.slf4j.Slf4j;
 
-
+@Slf4j
 @Service
 public class NewsServiceImpl implements NewsService {
 
@@ -29,8 +31,10 @@ public class NewsServiceImpl implements NewsService {
 
     try {
       return this.restTemplate.getForObject(url, NewsAnalysisResponse.class);
-    } catch (Exception e) {
-      return null;
+    } catch (RestClientException e) {
+      log.error("Failed to fetch news analysis for symbol: {}", symbol, e);
+      throw e;
+
     }
   }
 }
