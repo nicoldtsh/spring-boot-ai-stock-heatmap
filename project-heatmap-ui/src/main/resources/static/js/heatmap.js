@@ -151,7 +151,7 @@ function renderHeatmap(items) {
             : d.value >= 1e9
               ? (d.value / 1e9).toFixed(2) + "B"
               : (d.value / 1e6).toFixed(2) + "M";
-        return `<b>${d.name}</b><br/>Change: ${sign}${change.toFixed(2)}%<br/>Market Cap: ${cap}`;
+        return `<b>${d.name}</b><br/>Change: ${sign}${change.toFixed(2)}%<br/>Market Cap: ${cap}<br/>Updated: ${d.lastUpdated || "N/A"}`;
       },
     },
     series: [
@@ -178,7 +178,10 @@ function renderHeatmap(items) {
             if (d.children) return d.name;
             const change = d.changePercent || 0;
             const sign = change >= 0 ? "+" : "";
-            return `{symbol|${d.name}}\n{change|${sign}${change.toFixed(2)}%}`;
+            const updated = d.lastUpdated
+              ? d.lastUpdated.slice(11, 16)
+              : "--:--";
+            return `{symbol|${d.name}}\n{change|${sign}${change.toFixed(2)}%}\n{updated|${updated}}`;
           },
           rich: {
             symbol: {
@@ -187,7 +190,8 @@ function renderHeatmap(items) {
               color: "#fff",
               lineHeight: 18,
             },
-            change: { fontSize: 11, color: "#e6edf3", lineHeight: 14 },
+            change: { fontSize: 12, color: "#e6edf3", lineHeight: 14 },
+            updated: { fontSize: 11, color: "#e6edf3", lineHeight: 13 },
           },
         },
         upperLabel: {

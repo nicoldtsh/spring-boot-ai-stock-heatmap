@@ -1,5 +1,8 @@
 package com.project.stock.project_stock_data.model.mapper;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import com.project.stock.project_stock_data.dto.HeatmapItemDTO;
@@ -14,6 +17,12 @@ import com.project.stock.project_stock_data.entity.StockOhlcDataEntity;
 
 @Component
 public class DTOMapper {
+
+  private static final DateTimeFormatter LAST_UPDATED_FORMATTER =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+          .withZone(ZoneId.of("Asia/Hong_Kong"));
+
+
 
   public NewsAnalysisDTO map(List<NewsItemDTO> newsList, String prediction,
       Double confidence, String explanation) {
@@ -33,15 +42,25 @@ public class DTOMapper {
   }
 
 
-  public HeatmapResponseDTO map(List<HeatmapItemDTO> dtos) {
+  public HeatmapResponseDTO map(List<HeatmapItemDTO> dtos, String lastUpdated) {
     return HeatmapResponseDTO.builder() //
         .data(dtos) //
         .total(dtos.size()) //
+        .lastUpdated(lastUpdated) //
         .build();
   }
 
   public HeatmapItemDTO map(StockEntity stock, QuoteCacheDTO quote,
       ProfileCacheDTO profile) {
+
+    String lastUpdated = null;
+    if (quote != null && quote.getTimestamp() != null) {
+      lastUpdated = LAST_UPDATED_FORMATTER
+          .format(Instant.ofEpochSecond(quote.getTimestamp()));
+    }
+
+
+
     return HeatmapItemDTO.builder() //
         .symbol(stock.getSymbol()).name(stock.getName()) //
         .sector(stock.getSector()).subIndustry(stock.getSubIndustry()) //
@@ -49,6 +68,7 @@ public class DTOMapper {
         .logo(profile != null ? profile.getLogo() : null) //
         .currentPrice(quote != null ? quote.getCurrentPrice() : null) //
         .changePercent(quote != null ? quote.getChangePercent() : null) //
+        .lastUpdated(lastUpdated) //
         .build();
   }
 

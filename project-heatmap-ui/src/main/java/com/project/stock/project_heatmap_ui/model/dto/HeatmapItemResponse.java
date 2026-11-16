@@ -18,4 +18,5 @@ public class HeatmapItemResponse {
   private String logo;
   private Double currentPrice;
   private Double changePercent;
+  private String lastUpdated;
 }

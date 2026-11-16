@@ -13,4 +13,5 @@ import lombok.NoArgsConstructor;
 public class HeatmapResponseDTO {
   private List<HeatmapItemDTO> data;
   private int total;
+  private String lastUpdated;
 }
