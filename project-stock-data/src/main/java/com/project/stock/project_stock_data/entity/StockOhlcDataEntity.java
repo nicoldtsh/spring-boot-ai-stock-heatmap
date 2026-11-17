@@ -20,7 +20,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "stock_ohlc_data",
     uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"symbol", "trade_date"})})
+        @UniqueConstraint(columnNames = {"stock_id", "trade_date"})})
 
 @Getter
 @Builder
