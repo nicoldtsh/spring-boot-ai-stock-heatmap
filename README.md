@@ -27,10 +27,6 @@ A modular Spring Boot platform that delivers a real-time S&P 500 heatmap, intera
 
 **External systems**: PostgreSQL · Redis · Finnhub · Yahoo Finance · Ollama
 
-### Data Collection Flow
-
-![Data Collection Flow](docs/diagrams/data-collection-flow.png)
-
 ### Detailed Backend Components
 
 ![Detailed Components](docs/diagrams/component-diagram-detail.png)
