@@ -53,17 +53,17 @@ Redis is used purely as a cache (quotes and profiles).
 ## Project Structure
 
 ```text
-├── project-heatmap-ui/          # Web UI
-├── project-stock-data/          # Core services + schedulers
-├── project-data-provider/       # External API adapters
-├── python-seed/                 # Offline S&P 500 import
-│   ├── requirements.txt
-│   ├── python_env_setup.sh
-│   └── notebooks/
+├── project-heatmap-ui/          # Web UI (port 8082)
+├── project-stock-data/          # Core services + schedulers (port 801)
+├── project-data-provider/       # External API adapters (port 8080)
+├── python/
+│   ├── load_ohlcv_data.py
+│   └── load_snp500_symbols.py
+├── python_env_setup.sh         
+├── requirements.txt            
 ├── docs/
 │   ├── diagrams/
 │   └── screenshots/
-├── docker-compose.yml
 └── README.md
 ```
 
@@ -103,7 +103,7 @@ Open [http://localhost:8082](http://localhost:8082)
 ### Seed Initial Data (S&P 500 + Historical OHLC)
 
 ```bash
-cd python-seed
+cd python
 
 # 1. Create and activate the Python environment
 chmod +x python_env_setup.sh
@@ -116,7 +116,8 @@ pip install -r requirements.txt
 # 3. Run the notebooks in order
 # - Import S&P 500 symbols into PostgreSQL
 # - Fetch and store historical OHLC data
-jupyter lab
+python load_snp500_symbols.py
+python load_ohlcv_data.py
 ```
 
 The `python_env_setup.sh` script will:
