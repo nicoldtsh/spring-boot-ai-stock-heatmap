@@ -127,16 +127,35 @@ The `python_env_setup.sh` script will:
 
 ### Environment Variables
 
-```bash
-FINNHUB_API_KEY=your_api_key_here
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/stockdb
-SPRING_DATASOURCE_USERNAME=postgres
-SPRING_DATASOURCE_PASSWORD=postgres
-SPRING_DATA_REDIS_HOST=localhost
-OLLAMA_BASE_URL=http://localhost:11434
-```
+The application reads configuration from `src/main/resources/application.yml`.  
+Secrets and environment-specific values are loaded from environment variables (sensitive keys have no defaults).
 
-See `.env.example` in each module for the full list.
+| Variable | Required | Description | Example / Default |
+|----------|----------|-------------|-------------------|
+| `SPRING_DATASOURCE_URL` | No | PostgreSQL JDBC URL | `jdbc:postgresql://localhost:5432/bootcamp_2604` |
+| `SPRING_DATASOURCE_USERNAME` | No | Database username | `postgres` |
+| `SPRING_DATASOURCE_PASSWORD` | No | Database password | `admin1234` |
+| `SPRING_DATA_REDIS_HOST` | No | Redis host | `localhost` |
+| `SPRING_DATA_REDIS_PORT` | No | Redis port | `6379` |
+| `SPRING_DATA_REDIS_PASSWORD` | No | Redis password | `admin1234` |
+| `DATA_PROVIDER_BASE_URL` | No | Base URL of the data-provider service | `http://localhost:8080/api/v1` |
+| `OLLAMA_BASE_URL` | No | Ollama generate API endpoint | `http://localhost:11434/api/generate` |
+| `OLLAMA_MODEL` | No | Ollama model name | `llama3.2` |
+| `FINNHUB_API_KEY` | **Yes** | Finnhub API key | — |
+
+#### Example (local)
+
+```bash
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/bootcamp_2604
+export SPRING_DATASOURCE_USERNAME=postgres
+export SPRING_DATASOURCE_PASSWORD=admin1234
+export SPRING_DATA_REDIS_HOST=localhost
+export SPRING_DATA_REDIS_PORT=6379
+export SPRING_DATA_REDIS_PASSWORD=admin1234
+export FINNHUB_API_KEY=your_api_key_here
+
+mvn spring-boot:run
+```
 
 ## Key Endpoints
 
