@@ -171,7 +171,3 @@ mvn spring-boot:run
 - OHLC updates are incremental (starts two days before the last stored date).
 - Profile cache miss returns `null` (heatmap reads Redis only).
 - News analysis degrades gracefully when Finnhub or Ollama is unavailable.
-
-## License
-
-MIT
