@@ -54,7 +54,7 @@ Redis is used purely as a cache (quotes and profiles).
 
 ```text
 ├── project-heatmap-ui/          # Web UI (port 8082)
-├── project-stock-data/          # Core services + schedulers (port 801)
+├── project-stock-data/          # Core services + schedulers (port 8081)
 ├── project-data-provider/       # External API adapters (port 8080)
 ├── python/
 │   ├── load_ohlcv_data.py
