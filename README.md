@@ -83,8 +83,9 @@ Redis is used purely as a cache (quotes and profiles).
 git clone <your-repo>
 cd <repo-name>
 
-# Start infrastructure
-docker-compose up -d postgres redis
+# Redis (replace with your own password)
+docker run -d --name redis -p 6379:6379 \
+  redis:7 --requirepass your_password_here
 
 # Pull Ollama model (if not already present)
 ollama pull llama3.2
