@@ -14,3 +14,5 @@ bootcamp-env/
 
 # VS Code
 .vscode/
+
+.DS_Store
